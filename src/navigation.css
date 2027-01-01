@@ -1,0 +1,153 @@
+header {
+  gap: 18px;
+}
+.modes {
+  display: flex;
+  background: var(--surface);
+  padding: 4px;
+  border-radius: 12px;
+  gap: 3px;
+  margin-right: auto;
+}
+.modes button {
+  padding: 9px 15px;
+  color: var(--muted);
+}
+.modes button[aria-pressed='true'],
+.modes button[aria-pressed='true']:hover {
+  background: var(--panel);
+  color: var(--accent);
+  box-shadow: 0 1px 5px #09182b21;
+}
+.picker label {
+  display: block;
+  font-size: 14px;
+  font-weight: 750;
+  margin: 22px 0 7px;
+}
+.picker div {
+  display: flex;
+  gap: 8px;
+}
+.picker input {
+  color: var(--ink);
+  font: 500 13px var(--mono);
+  flex: 1;
+  min-width: 0;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  border-radius: 10px;
+  padding: 12px;
+}
+.picker div button {
+  background: var(--active);
+  color: var(--on-active);
+}
+.picker div button:hover {
+  background: var(--active);
+  opacity: 0.85;
+}
+.picker p:last-child,
+.comparison {
+  font-size: 13px;
+  margin: 10px 0;
+}
+@media (max-width: 1120px) {
+  nav .missions span,
+  nav .help span {
+    display: none;
+  }
+  nav {
+    gap: 6px;
+  }
+  nav button {
+    padding: 10px;
+  }
+  .modes button {
+    padding: 8px 12px;
+  }
+}
+@media (max-width: 850px) {
+  header {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 9px;
+    padding: 8px 0;
+    border: 0;
+  }
+  .modes {
+    grid-area: 2 / 1 / 3 / 3;
+    margin: 0;
+  }
+  .modes button {
+    flex: 1;
+    padding: 6px;
+  }
+  main {
+    margin-top: 0;
+  }
+  nav {
+    gap: 3px;
+  }
+  nav button,
+  nav .theme {
+    padding: 7px;
+  }
+  nav button:last-child svg {
+    display: none;
+  }
+}
+@media (max-width: 410px) {
+  nav {
+    gap: 1px;
+  }
+  nav button,
+  nav .theme {
+    padding: 5px;
+  }
+  nav button:last-child {
+    font-size: 12px;
+  }
+  .brand svg {
+    width: 25px;
+  }
+  .brand {
+    font-size: 19px;
+    gap: 3px;
+  }
+  header {
+    gap: 5px;
+  }
+  .modes button {
+    font-size: 13px;
+    padding: 5px;
+  }
+}
+@media (max-width: 345px) {
+  .brand svg {
+    display: none;
+  }
+}
+.recents h3 {
+  font-size: 14px;
+  margin: 20px 0 6px;
+}
+.recents button {
+  display: flex;
+  width: 100%;
+  text-transform: capitalize;
+  padding: 9px 6px;
+}
+.recents span {
+  margin-left: auto;
+  font: 500 12px var(--mono);
+  color: var(--accent);
+}
+@media (max-width: 380px) {
+  .picker {
+    padding: 18px 14px;
+  }
+  .recents button {
+    font-size: 13px;
+  }
+}

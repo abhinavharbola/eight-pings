@@ -1,6 +1,6 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { FINISH, PINGS, reachable, START } from './engine/grid'
-import { edit } from './engine/course'
+import { course, edit } from './engine/course'
 import { predict, type Reading } from './engine/model'
 import { survey } from './engine/survey'
 import { rate, PING_TARGET } from './engine/rating'
@@ -21,12 +21,33 @@ function Stars({ count }: { count: number }) {
   )
 }
 
+function restore(seed: number, mission: ReturnType<typeof survey>) {
+  const readings: Reading[] = []
+  try {
+    const data = JSON.parse(load('passage:' + seed) ?? '{}')
+    if (Array.isArray(data.points) && Array.isArray(data.stops) && data.stops.length <= 39) {
+      course(data.stops)
+      for (const p of data.points.slice(0, PINGS)) {
+        const r = mission.ping(p, readings)
+        if (r) readings.push(r)
+      }
+      return { readings, stops: data.stops as number[] }
+    }
+  } catch {}
+  return { readings: [], stops: [] }
+}
+
 export function Game({ seed, next }: { seed: number; next: () => void }) {
   const mission = useMemo(() => survey(seed), [seed])
-  const [readings, setReadings] = useState<Reading[]>([])
-  const [history, setHistory] = useState<number[][]>([[]])
+  const [initial] = useState(() => restore(seed, mission))
+  const [readings, setReadings] = useState(initial.readings)
+  const [future, setFuture] = useState<number[][]>([])
+  const [previous, setPrevious] = useState<string>('')
+  const [history, setHistory] = useState<number[][]>([initial.stops])
   const stops = history[history.length - 1]
-  const [tool, setTool] = useState<'ping' | 'route'>('ping')
+  const [tool, setTool] = useState<'ping' | 'route'>(
+    initial.readings.length === PINGS ? 'route' : 'ping',
+  )
   const [message, setMessage] = useState('')
   const [phase, setPhase] = useState<'planning' | 'sailing' | 'review'>('planning')
   const planning = phase === 'planning'
@@ -47,6 +68,26 @@ export function Game({ seed, next }: { seed: number; next: () => void }) {
     }
   }, [best, bestKey, stars])
 
+  useEffect(() => {
+    save('passage:' + seed, JSON.stringify({ points: readings.map((r) => r.at), stops }))
+  }, [readings, stops, seed])
+  function change(updated: number[]) {
+    setHistory([...history.slice(-79), updated])
+    setFuture([])
+    setMessage('')
+  }
+  function rewind() {
+    if (!readings.length || !result) return
+    setPrevious(
+      hit === undefined
+        ? 'Previous crossing succeeded.'
+        : 'Previously grounded at ' + place(hit) + '.',
+    )
+    setReadings(readings.slice(0, -1))
+    setPhase('planning')
+    setMessage('')
+    setTool('ping')
+  }
   function canUse(at: number) {
     return (
       planning &&
@@ -67,11 +108,13 @@ export function Game({ seed, next }: { seed: number; next: () => void }) {
     } else {
       const updated = edit(stops, at)
       if (!updated) return setMessage('Turn more gradually or remove a nearby waypoint.')
-      setHistory([...history, updated])
+      change(updated)
     }
   }
 
   function reset() {
+    setFuture([])
+    setPrevious('')
     setReadings([])
     setHistory([[]])
     setPhase('planning')
@@ -161,17 +204,28 @@ export function Game({ seed, next }: { seed: number; next: () => void }) {
                 <button
                   disabled={history.length <= 1}
                   onClick={() => {
+                    setFuture([...future, stops])
                     setHistory(history.slice(0, -1))
                     setMessage('')
                   }}
                 >
                   <Icon name="undo" />
-                  Undo edit
+                  Undo
+                </button>
+                <button
+                  disabled={!future.length}
+                  onClick={() => {
+                    setHistory([...history, future[future.length - 1]])
+                    setFuture(future.slice(0, -1))
+                    setMessage('')
+                  }}
+                >
+                  Redo
                 </button>
                 <button
                   disabled={!stops.length}
                   onClick={() => {
-                    setHistory([...history, []])
+                    change([])
                     setMessage('')
                   }}
                 >
@@ -179,6 +233,7 @@ export function Game({ seed, next }: { seed: number; next: () => void }) {
                   Clear route
                 </button>
               </div>
+              {previous && <p className="comparison">{previous} Try a different last ping.</p>}
               <button className="primary" onClick={() => setPhase('sailing')}>
                 <Icon name="ship" />
                 Set sail
@@ -232,6 +287,13 @@ export function Game({ seed, next }: { seed: number; next: () => void }) {
                   Next chart
                   <Icon name="next" />
                 </button>
+                {previous && <p className="comparison">{previous}</p>}
+                {readings.length > 0 && (
+                  <button className="secondary" onClick={rewind}>
+                    <Icon name="undo" />
+                    Move last ping
+                  </button>
+                )}
                 <button className="secondary" onClick={reset}>
                   <Icon name="reset" />
                   Retry chart
