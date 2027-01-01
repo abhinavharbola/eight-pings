@@ -1,0 +1,331 @@
+.map {
+  aspect-ratio: 1100/680;
+  position: relative;
+  overflow: hidden;
+  cursor: crosshair;
+  background: #0c4258;
+  border-radius: 14px;
+  box-shadow: 0 8px 18px #132e3c12;
+  touch-action: manipulation;
+}
+canvas,
+.overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.overlay {
+  font-family: var(--mono);
+}
+.ports,
+.measure {
+  fill: #fff7dc;
+  font-size: 17px;
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke: #123346;
+  stroke-width: 5;
+  stroke-linejoin: round;
+}
+.region {
+  font:
+    italic 26px Georgia,
+    serif;
+  letter-spacing: 9px;
+  fill: #c7ece175;
+  text-anchor: middle;
+}
+.course,
+.safe {
+  fill: none;
+  stroke: #ffd08a;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 9 10;
+}
+.safe {
+  stroke-dasharray: none;
+  stroke: #74ffda;
+  stroke-width: 6;
+  filter: drop-shadow(0 1px 2px #072f40);
+}
+.pulse {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2;
+  animation: ping 1.2s ease-out forwards;
+}
+@keyframes ping {
+  to {
+    r: 86px;
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pulse {
+    display: none;
+  }
+}
+.chart {
+  min-width: 0;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 19px;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+.switch {
+  background: var(--surface);
+  padding: 3px;
+  display: flex;
+  align-items: center;
+  border-radius: 10px;
+}
+.switch button {
+  color: var(--muted);
+  border-radius: 7px;
+}
+.switch button[aria-pressed='true'],
+.switch button[aria-pressed='true']:hover {
+  color: var(--ink);
+  background: var(--panel);
+  box-shadow: 0 1px 3px #071f3530;
+}
+.legend,
+.readout {
+  font: 500 12px var(--mono);
+  color: var(--muted);
+}
+.legend {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.scale {
+  height: 8px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #f87f4d, #26b4a5, #074b77, #051c3b);
+}
+.scale.uncertain {
+  background: linear-gradient(90deg, #0f6c7c, #214670, #543c6e);
+}
+.chart-bar {
+  min-height: 58px;
+  margin: 0;
+  padding: 8px 16px;
+  gap: 10px;
+  justify-content: space-between;
+  display: flex;
+  align-items: center;
+}
+.chart .readout {
+  padding: 0;
+  min-height: 0;
+  border: none;
+  display: flex;
+  gap: 12px;
+  font-size: 12px;
+  align-items: center;
+}
+.chart .switch button {
+  padding: 7px 10px;
+  font-size: 13px;
+  gap: 6px;
+}
+.chart .switch svg {
+  width: 16px;
+  height: 16px;
+}
+.chart .scale {
+  width: clamp(45px, 6vw, 96px);
+}
+.chart .map {
+  border-radius: 0;
+  box-shadow: none;
+}
+.chart .map:focus-visible {
+  outline-offset: -4px;
+}
+.chart .region {
+  fill: #def7f68c;
+  font: 500 21px var(--mono);
+  letter-spacing: 8px;
+}
+.chart .course {
+  stroke: #ffda88;
+  stroke-dasharray: 10 11;
+  stroke-width: 4;
+  filter: drop-shadow(0 1px 2px #103c4e);
+}
+.chart .ports,
+.chart .measure {
+  font: 500 18px var(--mono);
+  stroke: #052339;
+  stroke-width: 6px;
+}
+.chart .measure {
+  fill: white;
+}
+.vessel {
+  filter: drop-shadow(1px 3px 4px #031c31a1);
+}
+.radar {
+  transform: translate(50px, 340px);
+  fill: none;
+  stroke: #7efadd;
+  stroke-opacity: 0.38;
+  stroke-width: 1.7;
+  animation: sweep 8s linear infinite;
+}
+@keyframes sweep {
+  to {
+    transform: translate(50px, 340px) rotate(360deg);
+  }
+}
+.sailing {
+  cursor: wait;
+}
+.profile {
+  padding: 13px 20px 16px;
+}
+.profile-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: 14px;
+  margin-bottom: 10px;
+}
+.profile-head span {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 650;
+}
+.profile-head span:last-child {
+  margin-left: auto;
+}
+.profile-head .risk {
+  color: var(--coral);
+}
+.band-key:before {
+  content: '';
+  display: inline-block;
+  width: 15px;
+  height: 9px;
+  background: var(--glow);
+  opacity: 0.4;
+  border-radius: 2px;
+  margin-right: 6px;
+}
+.plot {
+  position: relative;
+  margin-left: 35px;
+}
+.plot svg {
+  width: 100%;
+  height: clamp(52px, 8vh, 82px);
+  display: block;
+}
+.plot span,
+.plot i {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  left: -21px;
+  color: var(--coral);
+  font: 500 12px var(--mono);
+}
+.plot i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 2px solid var(--panel);
+}
+@media (max-width: 1240px) {
+  .chart .legend {
+    display: none;
+  }
+}
+@media (max-width: 890px) {
+  .chart .readout {
+    font-size: 11px;
+    gap: 6px;
+  }
+  .chart-bar {
+    padding: 9px;
+  }
+}
+@media (max-width: 600px) {
+  .chart .readout {
+    font-size: 10px;
+    gap: 4px;
+    display: grid;
+    text-align: right;
+    grid-template-columns: auto auto;
+  }
+  .chart .readout span:last-child {
+    grid-column: 1/-1;
+  }
+  .chart .ports,
+  .chart .measure {
+    font-size: 26px;
+  }
+  .chart .switch button {
+    font-size: 12px;
+    padding: 7px;
+  }
+  .chart .switch button svg,
+  .band-key {
+    display: none;
+  }
+  .profile {
+    padding: 10px 12px;
+  }
+  .profile-head {
+    font-size: 13px;
+    gap: 5px;
+    margin-bottom: 6px;
+  }
+  .profile-head span {
+    font-size: 11px;
+  }
+  .plot svg {
+    height: 40px;
+  }
+  .chart-bar {
+    min-height: 56px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .radar {
+    animation: none;
+  }
+}
+
+@media (min-width: 851px) and (max-width: 995px) {
+  .chart .readout {
+    font-size: 11px;
+    gap: 6px;
+  }
+  .chart .switch button svg {
+    display: none;
+  }
+}
+@media (max-width: 380px) {
+  .chart-bar {
+    gap: 4px;
+    padding: 6px;
+  }
+  .chart .switch button {
+    padding: 6px 4px;
+    font-size: 11px;
+  }
+  .chart .readout {
+    display: block;
+    max-width: 135px;
+  }
+  .chart .readout span {
+    display: block;
+  }
+}

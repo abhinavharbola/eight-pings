@@ -21,7 +21,7 @@ export function survey(seed: number) {
       const path = course(stops)
       const hit = path.find((i) => sea[i] < DRAFT)
       const minimum = Math.min(...path.map((i) => sea[i]))
-      return { hit, minimum, sea, solution }
+      return { path, hit, minimum, sea, solution }
     },
   }
 }

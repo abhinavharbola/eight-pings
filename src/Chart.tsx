@@ -1,3 +1,7 @@
+import { Profile } from './Profile'
+import { Vessel } from './Vessel'
+import { Icon } from './Icon'
+import './chart.css'
 import { useEffect, useRef, useState } from 'react'
 import { cell, col, DRAFT, FINISH, HEIGHT, MID, reachable, row, START, WIDTH } from './engine/grid'
 import { course } from './engine/course'
@@ -7,7 +11,8 @@ import { cx, cy, locate, paint, PX, PY } from './render'
 
 function Compass() {
   return (
-    <g transform="translate(902 110)" stroke="#fbf2d5" fill="none" opacity=".9">
+    <g transform="translate(977 109) scale(.87)" stroke="#fbf2d5" fill="none" opacity=".94">
+      <circle r="71" fill="#082134" stroke="none" opacity=".62" />
       <circle r="39" />
       <circle r="34" />
       {Array.from({ length: 32 }, (_, i) => (
@@ -37,9 +42,11 @@ type ChartProps = {
   result: Crossing | null
   canUse: (at: number) => boolean
   act: (at: number) => void
+  target?: number
+  onDock?: () => void
 }
 
-export function Chart({ model, readings, stops, result, canUse, act }: ChartProps) {
+export function Chart({ model, readings, stops, result, canUse, act, target, onDock }: ChartProps) {
   const done = !!result
   const hit = result?.hit
   const [layer, setLayer] = useState<'depth' | 'uncertainty'>('depth')
@@ -48,7 +55,7 @@ export function Chart({ model, readings, stops, result, canUse, act }: ChartProp
   const path = course(stops)
   const field = result?.sea ?? model[layer]
   const inspect = reachable(cursor)
-  const canEdit = inspect && !done && canUse(cursor)
+  const canEdit = inspect && !done && target === undefined && canUse(cursor)
   useEffect(() => {
     paint(canvas.current!, field, layer === 'uncertainty' && !done)
   }, [field, layer, done])
@@ -62,8 +69,45 @@ export function Chart({ model, readings, stops, result, canUse, act }: ChartProp
   const reading = inspect ? cursor : last?.at
   return (
     <section className="chart">
+      <div className="chart-bar">
+        {done ? (
+          <b>Seabed revealed</b>
+        ) : (
+          <div className="switch">
+            {(['depth', 'uncertainty'] as const).map((key) => (
+              <button key={key} aria-pressed={layer === key} onClick={() => setLayer(key)}>
+                <Icon name={key === 'depth' ? 'waves' : 'layers'} />
+                {key === 'depth' ? 'Depth' : 'Uncertainty'}
+              </button>
+            ))}
+          </div>
+        )}
+        <div className="readout" aria-live="polite">
+          {reading === undefined ? (
+            'Select a point to inspect depth'
+          ) : (
+            <>
+              {place(reading)}
+              <span>
+                {result
+                  ? 'Actual'
+                  : readings.some((r) => r.at === reading) || reading === START || reading === FINISH
+                    ? 'Measured'
+                    : 'Estimate'}{' '}
+                {format((result?.sea ?? model.depth)[reading])}
+              </span>
+              {!result && <span>SD {format(model.uncertainty[reading])}</span>}
+            </>
+          )}
+        </div>
+        <div className="legend">
+          {!done && layer === 'uncertainty' ? 'Low' : 'Shallow'}
+          <span className={!done && layer === 'uncertainty' ? 'scale uncertain' : 'scale'} />
+          {!done && layer === 'uncertainty' ? 'High' : 'Deep'}
+        </div>
+      </div>
       <div
-        className="map"
+        className={target !== undefined ? 'map sailing' : 'map'}
         tabIndex={0}
         role="application"
         onFocus={(e) => {
@@ -107,11 +151,26 @@ export function Chart({ model, readings, stops, result, canUse, act }: ChartProp
         <canvas ref={canvas} width={PX} height={PY} />
         <svg className="overlay" viewBox={'0 0 ' + PX + ' ' + PY} aria-hidden="true">
           <Compass />
-          <text className="region" x="550" y="125">
-            KESTREL SOUND
-          </text>
+          {!readings.length && !done && (
+            <text className="region" x="550" y="122">
+              KESTREL SOUND
+            </text>
+          )}
           {result && <polyline points={points(result.solution)} className="safe" />}
           <polyline points={points(path)} className="course" />
+          {!done && target === undefined && (
+            <g className="radar">
+              {[52, 82, 112].map((r) => (
+                <circle key={r} r={r} />
+              ))}
+              <path
+                d="M0 0 101-48A112 112 0 0 1 112 0Z"
+                fill="#9afbe9"
+                fillOpacity=".16"
+                stroke="none"
+              />
+            </g>
+          )}
           {stops.map((i) => (
             <circle
               key={i}
@@ -123,19 +182,22 @@ export function Chart({ model, readings, stops, result, canUse, act }: ChartProp
               fill="#ffca75"
             />
           ))}
-          <g transform="translate(50 340)">
-            <circle r="23" fill="#102e42" stroke="#fcf4dc" strokeWidth="2" />
-            <path d="M-9-12 14 0-9 12-5 0Z" fill="#fff5d7" />
-          </g>
+          {done ? (
+            <circle cx="50" cy="340" r="10" stroke="white" strokeWidth="3" fill="#0d4352" />
+          ) : (
+            <Vessel path={path} target={target} onDock={onDock} />
+          )}
           <g transform="translate(1050 340)">
-            <circle r="23" fill="#ffb863" stroke="#fff5d7" strokeWidth="2" />
-            <path d="M-5 12V-12l15 5-15 6" stroke="#173344" strokeWidth="3" fill="#173344" />
+            <circle r="30" fill="#ffe4a0" opacity=".25" />
+            <circle r="22" fill="#112e45" stroke="#ffda93" strokeWidth="2" />
+            <path d="M-6 13V-12" stroke="white" strokeWidth="3" />
+            <path d="M-5-12 13-6-5 1Z" fill="#ffb14b" />
           </g>
           <g className="ports">
-            <text x="53" y="389">
+            <text x="53" y="394">
               START
             </text>
-            <text x="1044" y="389">
+            <text x="1044" y="394">
               PORT
             </text>
           </g>
@@ -148,11 +210,17 @@ export function Chart({ model, readings, stops, result, canUse, act }: ChartProp
                 stroke="#06293e"
                 strokeWidth="3"
               />
-              {(inspect ? cursor === at : index === readings.length - 1) && (
-                <text className="measure" y="-19">
-                  {format(depth)}
-                </text>
-              )}
+              {(!inspect || cursor === at || Math.abs(col(cursor) - col(at)) > 2) &&
+                !done &&
+                !readings
+                  .slice(index + 1)
+                  .some(
+                    (r) => Math.abs(col(r.at) - col(at)) <= 2 && Math.abs(row(r.at) - row(at)) <= 1,
+                  ) && (
+                  <text className="measure" y={row(at) === 0 ? 35 : -18}>
+                    {format(depth)}
+                  </text>
+                )}
             </g>
           ))}
           {hit !== undefined && (
@@ -163,7 +231,7 @@ export function Chart({ model, readings, stops, result, canUse, act }: ChartProp
               strokeWidth="9"
             />
           )}
-          {inspect && (
+          {inspect && target === undefined && (
             <circle
               cx={cx(cursor)}
               cy={cy(cursor)}
@@ -175,42 +243,7 @@ export function Chart({ model, readings, stops, result, canUse, act }: ChartProp
           )}
         </svg>
       </div>
-      <div className="chart-bar">
-        {done ? (
-          <b>Seabed revealed</b>
-        ) : (
-          <div className="switch">
-            {(['depth', 'uncertainty'] as const).map((key) => (
-              <button key={key} aria-pressed={layer === key} onClick={() => setLayer(key)}>
-                {key === 'depth' ? 'Depth' : 'Uncertainty'}
-              </button>
-            ))}
-          </div>
-        )}
-        <div className="legend">
-          {!done && layer === 'uncertainty' ? 'Low' : 'Shallow'}
-          <span className={!done && layer === 'uncertainty' ? 'scale uncertain' : 'scale'} />
-          {!done && layer === 'uncertainty' ? 'High' : 'Deep'}
-        </div>
-      </div>
-      <div className="readout" aria-live="polite">
-        {reading === undefined ? (
-          'Explore the chart to inspect estimated depths.'
-        ) : (
-          <>
-            {place(reading)}
-            <span>
-              {result
-                ? 'Actual'
-                : readings.some((r) => r.at === reading) || reading === START || reading === FINISH
-                  ? 'Measured'
-                  : 'Estimate'}{' '}
-              {format((result?.sea ?? model.depth)[reading])}
-            </span>
-            {!result && <span>SD {format(model.uncertainty[reading])}</span>}
-          </>
-        )}
-      </div>
+      <Profile model={model} actual={result?.sea} path={path} cursor={inspect ? cursor : -1} />
     </section>
   )
 }

@@ -1,10 +1,12 @@
-import { useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import '@fontsource-variable/manrope'
 import '@fontsource/dm-serif-display/latin-400.css'
 import '@fontsource/ibm-plex-mono/latin-500.css'
 import { Game } from './Game'
 import { Icon } from './Icon'
+import { load, save } from './preferences'
+import './theme.css'
 import './style.css'
 
 function seedFromUrl() {
@@ -14,6 +16,16 @@ function seedFromUrl() {
   return value && /^\d{1,9}$/.test(value) ? Number(value) : 3
 }
 function App() {
+  const [dark, setDark] = useState(() => {
+    const theme = load('theme')
+    return theme ? theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches
+  })
+  useLayoutEffect(() => {
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light'
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute('content', dark ? '#08141f' : '#eef4f5')
+  }, [dark])
   const [seed, setSeed] = useState(seedFromUrl)
   const help = useRef<HTMLDialogElement>(null)
   function next() {
@@ -32,25 +44,39 @@ function App() {
       <header>
         <div className="brand">
           <svg
-            viewBox="0 0 40 40"
+            viewBox="0 0 44 44"
             width="39"
             height="39"
             fill="none"
             stroke="currentColor"
-            strokeWidth="2.1"
+            strokeLinecap="round"
+            strokeWidth="2.7"
+            aria-hidden="true"
           >
-            <circle cx="20" cy="20" r="18" />
-            <path d="M3 22q4-5 10-1t11 0 12-1M6 28q4-5 10-1t10 0 8-1M9 16Q19 1 29 16M15 16Q19 10 23 16" />
+            <path d="M3 25a19 19 0 1 1 38 0M10 21a12 12 0 0 1 24 0" />
+            <path d="M5 30q6-6 17-1t17-1M9 37q5-5 13-1t12-1" />
+            <path fill="currentColor" stroke="none" d="M14 25 22 12l8 13-8-3Z" />
           </svg>
           Eight Pings
         </div>
         <nav>
-          <button onClick={() => help.current?.showModal()}>
+          <button
+            className="theme"
+            title={dark ? 'Light mode' : 'Dark mode'}
+            aria-label={dark ? 'Light mode' : 'Dark mode'}
+            onClick={() => {
+              save('theme', dark ? 'light' : 'dark')
+              setDark(!dark)
+            }}
+          >
+            <Icon name={dark ? 'sun' : 'moon'} />
+          </button>
+          <button className="help" aria-label="How to play" onClick={() => help.current?.showModal()}>
             <Icon name="help" />
-            How to play
+            <span>How to play</span>
           </button>
           <button onClick={next}>
-            <Icon name="reset" />
+            <Icon name="shuffle" />
             New chart
           </button>
         </nav>
@@ -67,16 +93,22 @@ function App() {
         </p>
         <p>
           <strong>2. Check uncertainty.</strong> Purple hatching marks areas with little evidence. SD
-          is the estimated standard deviation in metres. Ping doubtful parts of your route.
+          is the estimated standard deviation in metres. The shaded band shows one SD above and below
+          the estimate. Shallower water appears higher on the profile.
         </p>
         <p>
-          <strong>3. Plot a route.</strong> Place waypoints between the arrow and flag. The ship moves
+          <strong>3. Plot a route.</strong> Place waypoints between the boat and flag. The ship moves
           right one column at a time and can shift one row up or down. A new point in the same column
           replaces the old one.
         </p>
         <p>
           <strong>4. Set sail.</strong> Commit to the dashed line. Every visited point needs at least
           4 m of water. The solid line on the revealed map shows one safe crossing.
+        </p>
+        <p>
+          <strong>Stars.</strong> Earn one for arrival, one for using at most six pings and one for
+          taking no more than two extra diagonal steps compared with the shortest safe course.
+          Grounding earns zero. Your best rating appears beside the chart name.
         </p>
         <p>
           For keyboard control, focus the chart, move with the arrow keys and press Enter to use the

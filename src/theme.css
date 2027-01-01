@@ -1,0 +1,44 @@
+:root {
+  color-scheme: light;
+  --sky: #6daec4;
+  --horizon: #ffbb83;
+  --sun: #ffefbf;
+  --bg: #edf3f4;
+  --panel: #ffffff;
+  --surface: #e6eff0;
+  --ink: #0c293d;
+  --muted: #496473;
+  --line: #d4e2e5;
+  --accent: #007366;
+  --active: #08675f;
+  --on-active: #fff;
+  --coral: #b24322;
+  --gold: #ee9222;
+  --glow: #159e90;
+  --shadow: 0 6px 22px #1938490b;
+  --mono: 'IBM Plex Mono', monospace;
+  --display: 'DM Serif Display', Georgia, serif;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --sky: #0d2046;
+  --horizon: #957eab;
+  --sun: #e1fbff;
+  --bg: #08141f;
+  --panel: #102332;
+  --surface: #1a3445;
+  --ink: #f0f9fc;
+  --muted: #abc2d1;
+  --line: #233e50;
+  --accent: #5de7cb;
+  --active: #4de1c3;
+  --on-active: #072d32;
+  --coral: #ff947f;
+  --gold: #ffc566;
+  --glow: #46e4c2;
+  --shadow: 0 10px 32px #0002;
+}
+:root {
+  color: var(--ink);
+  background: var(--bg);
+}

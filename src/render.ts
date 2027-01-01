@@ -44,7 +44,7 @@ function coast() {
         0.22 * noise(a * 2.5, b * 2.5) +
         0.09 * noise(a * 6, b * 6) +
         0.04 * noise(a * 13, b * 13)
-      distance[y * PX + x] = Math.min(margin - 1, margin - 6.3 + rough)
+      distance[y * PX + x] = Math.min(margin - 1, margin - 5.7 + rough)
     }
   return distance
 }
@@ -62,13 +62,13 @@ export function paint(canvas: HTMLCanvasElement, field: Float64Array, uncertaint
         [84, 60, 110],
       ]
     : [
-        [210, 124, 73],
-        [116, 137, 111],
-        [42, 134, 137],
-        [16, 90, 113],
-        [9, 61, 89],
-        [7, 41, 67],
-        [5, 32, 55],
+        [248, 127, 77],
+        [209, 149, 99],
+        [38, 180, 165],
+        [13, 133, 157],
+        [7, 75, 119],
+        [7, 42, 83],
+        [5, 28, 59],
       ]
   for (let y = 0; y < PY; y++)
     for (let x = 0; x < PX; x++) {
@@ -83,22 +83,44 @@ export function paint(canvas: HTMLCanvasElement, field: Float64Array, uncertaint
         t = index - k
       let ink = ((Math.imul(j + 83, 16807) ^ (Math.imul(j, 41389) >>> 5)) & 255) / 25 - 5
       const line = Math.abs(level * 4 - Math.round(level * 4))
-      if (line < 0.045 && (uncertainty ? v < 1.96 : Math.abs(v - 4.5) > 0.05)) ink += 14
+      if (line < 0.045 && (uncertainty ? v < 1.96 : Math.abs(v - 4.5) > 0.05)) ink += 21
       if (!uncertainty && Math.abs(v - DRAFT) < 0.018) ink += 58
       if (uncertainty && v > 1.45 && (x + y) % 9 < 2) ink += 13
-      const shelf = Math.max(0, Math.min(1, 1 + s / 3.4))
-      if (s < 0 && s > -2 && Math.abs((s * 2.8) % 1) < 0.09) ink += 39
-      if (s > 0 && (Math.abs(s % 0.62) < 0.07 || s < 0.11)) ink -= 33
+      const shelf = Math.max(0, Math.min(1, 1 + s / 2.2))
+      if (s < 0 && s > -2 && Math.abs((s * 2.8) % 1) < 0.09) ink += 68
+      if (s > 0 && (Math.abs(s % 0.62) < 0.07 || s < 0.11)) ink -= 21
       const out = j * 4
+      const land =
+        s < 0.19
+          ? [250, 224, 162]
+          : s < 0.5
+            ? [154, 183, 125]
+            : s < 1.2
+              ? [85, 151, 115]
+              : s < 2.1
+                ? [50, 115, 98]
+                : [31, 89, 90]
+      if (s > 0.5) ink += 7 * noise(a * 4, b * 4) + ink
+      if (s < 0 && !uncertainty) ink += 2 * noise(a / 4, b / 4)
       for (let c = 0; c < 3; c++) {
         const water = palette[k][c] * (1 - t) + palette[k + 1][c] * t
-        const tint = s >= 0 ? [222, 206, 166][c] : water + shelf * ([59, 164, 158][c] - water)
+        const tint = s >= 0 ? land[c] : water + shelf * ([82, 235, 211][c] - water)
         image.data[out + c] = tint + ink
       }
       image.data[out + 3] = 255
     }
   ctx.putImageData(image, 0, 0)
   ctx.lineWidth = 1
+  ctx.strokeStyle = '#e3ffff3d'
+  for (let i = 1; i < 420; i++) {
+    const x = (i * 277) % PX,
+      y = (i * i * 17 + i * 31) % PY
+    if (shore[y * PX + x] > -0.4) continue
+    ctx.beginPath()
+    ctx.moveTo(x, y)
+    ctx.quadraticCurveTo(x + 4, y - 2, x + 8 + (i % 7), y)
+    ctx.stroke()
+  }
   for (let x = 0; x < WIDTH; x++) {
     const px = left + x * step + 0.5
     ctx.fillStyle = x % 4 === 0 ? '#d2f5ed24' : '#d2f5ed0d'
