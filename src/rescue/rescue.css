@@ -1,0 +1,428 @@
+.rescue .ocean {
+  aspect-ratio: 1024/664;
+  position: relative;
+  overflow: hidden;
+  cursor: crosshair;
+  touch-action: manipulation;
+  user-select: none;
+  background: #09243c;
+}
+.ocean:focus-visible {
+  outline-offset: -5px;
+}
+.ocean text {
+  font-family: var(--mono);
+}
+.ocean .reticle {
+  filter: drop-shadow(0 1px 3px #001827);
+}
+.echo {
+  animation: sonar 1.35s ease-out forwards;
+}
+@keyframes sonar {
+  to {
+    r: 490px;
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .echo {
+    display: none;
+  }
+}
+.instruments,
+.radio-line,
+.radio-log,
+.gradient-key,
+.chance,
+.result-list button,
+.playback {
+  display: flex;
+  align-items: center;
+}
+.instruments {
+  gap: 15px;
+  padding: 10px 15px;
+  min-height: 58px;
+}
+.instruments span,
+.radio-log,
+.playback span,
+.reserve {
+  font: 500 12px var(--mono);
+  color: var(--muted);
+}
+.instruments .current {
+  margin-left: auto;
+}
+.current strong {
+  display: inline-flex;
+  gap: 4px;
+  vertical-align: middle;
+  align-items: center;
+  font: 500 15px var(--mono);
+  color: var(--accent);
+}
+.instruments button {
+  padding: 8px 10px;
+  font-size: 13px;
+}
+.instruments .audio {
+  padding: 7px;
+}
+.overlay-toggle {
+  border: 1px solid var(--line);
+}
+.overlay-toggle[aria-pressed='true'] {
+  background: var(--surface);
+  color: var(--accent);
+}
+.radio {
+  padding: 15px 20px;
+}
+.radio-line {
+  gap: 15px;
+}
+.signal-bars {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 40px;
+  color: var(--glow);
+}
+.signal-bars i {
+  width: 3px;
+  border-radius: 1px;
+  background: currentColor;
+  animation: wave 1.45s infinite ease-in-out;
+}
+@keyframes wave {
+  50% {
+    transform: scaleY(0.42);
+  }
+}
+.radio-line p {
+  font-size: 13px;
+  margin-top: 2px;
+}
+.radio-log {
+  margin-top: 13px;
+  gap: 14px;
+}
+.radio-log span {
+  white-space: nowrap;
+}
+.gradient-key {
+  margin-left: auto;
+  gap: 6px;
+}
+.gradient-key i {
+  height: 7px;
+  width: 84px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #061d36, #046b81, #18ad98, #f6df79, #ffa647);
+}
+.playback {
+  gap: 16px;
+  margin-top: 10px;
+}
+.playback button {
+  background: var(--surface);
+  font-size: 13px;
+  padding: 6px 10px;
+}
+.playback input {
+  flex: 1;
+  min-width: 0;
+  accent-color: var(--accent);
+}
+.rescue .panel {
+  padding: clamp(16px, 1.45vw, 24px);
+}
+.rescue .heading {
+  margin: 0 0 7px;
+}
+.rescue .headland {
+  height: clamp(100px, 16.4vh, 168px);
+}
+.chopper {
+  animation: float 4s infinite ease-in-out;
+}
+@keyframes float {
+  50% {
+    transform: translate(-4px, 3px);
+  }
+}
+.beacon {
+  animation: beacon 2s ease-out infinite;
+}
+@keyframes beacon {
+  from {
+    r: 8px;
+  }
+  to {
+    r: 35px;
+    opacity: 0;
+  }
+}
+.rescue p {
+  font-size: 14px;
+}
+.seas,
+.toolbelt {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+.seas {
+  margin: 14px 0 0;
+  background: var(--surface);
+  border-radius: 10px;
+  padding: 3px;
+}
+.seas button {
+  padding: 6px 2px;
+  font-size: 13px;
+  border-radius: 8px;
+  color: var(--muted);
+}
+.seas button[aria-pressed='true'],
+.seas button[aria-pressed='true']:hover {
+  color: var(--ink);
+  background: var(--panel);
+  box-shadow: 0 1px 4px #05233520;
+}
+.rescue .budget {
+  margin: 16px 0 0;
+  padding: 0;
+  border: 0;
+}
+.rescue .meter {
+  margin: 8px 0 17px;
+}
+.rescue .meter .lit:nth-child(-n + 2) {
+  background: #f1ad56;
+}
+.toolbelt button {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line);
+  padding: 11px 2px;
+  gap: 5px;
+  font-size: 14px;
+}
+.toolbelt button small {
+  font: 500 11px var(--mono);
+  opacity: 0.84;
+}
+.toolbelt button[aria-pressed='true'],
+.toolbelt button[aria-pressed='true']:hover {
+  background: var(--active);
+  border-color: var(--active);
+  color: var(--on-active);
+}
+.rescue .tip {
+  margin: 12px 0;
+  font-size: 13px;
+  min-height: 3.1em;
+}
+.chance {
+  font-size: 14px;
+  gap: 8px;
+  margin: 10px 0;
+}
+.chance b {
+  font: 500 16px var(--mono);
+  color: var(--accent);
+}
+.chance button {
+  margin-left: auto;
+  color: var(--accent);
+  background: var(--surface);
+  padding: 6px 12px;
+  font-size: 13px;
+}
+.reserve {
+  margin: 11px 0 0;
+  text-align: center;
+  font-size: 11px;
+}
+.result-list {
+  display: grid;
+  gap: 10px;
+  margin: 20px 0;
+}
+.result-list button {
+  border: 1px solid var(--line);
+  justify-content: space-between;
+}
+.result-list button[aria-pressed='true'] {
+  border-color: var(--glow);
+  color: var(--accent);
+  background: var(--surface);
+}
+@media (min-width: 851px) and (max-height: 820px) {
+  .rescue .headland {
+    height: 110px;
+  }
+  .rescue .panel {
+    padding: 16px 20px;
+  }
+  .rescue .tip {
+    margin: 8px 0;
+  }
+  .rescue .meter {
+    margin-bottom: 12px;
+  }
+  .rescue .budget {
+    margin-top: 10px;
+  }
+  .toolbelt button {
+    padding: 8px 2px;
+    gap: 3px;
+  }
+  .rescue .primary {
+    padding: 13px;
+  }
+  .radio {
+    padding: 12px 15px;
+  }
+}
+@media (max-width: 965px) {
+  .instruments {
+    gap: 8px;
+    padding: 7px 9px;
+  }
+  .instruments span {
+    font-size: 11px;
+  }
+  .instruments .audio {
+    padding: 6px;
+  }
+  .instruments .current strong {
+    font-size: 12px;
+  }
+  .radio-log {
+    gap: 8px;
+  }
+  .gradient-key i {
+    width: 46px;
+  }
+}
+@media (max-width: 850px) {
+  .rescue .panel {
+    padding: 13px 15px;
+  }
+  .rescue .headland {
+    height: 82px;
+  }
+  .rescue .heading {
+    margin: 0;
+  }
+  .radio {
+    padding: 10px 14px;
+  }
+  .instruments {
+    min-height: 42px;
+  }
+  .toolbelt button {
+    padding: 7px 2px;
+    gap: 2px;
+  }
+  .rescue .meter {
+    margin-bottom: 10px;
+  }
+  .rescue .tip {
+    margin: 8px 0;
+    min-height: 2.7em;
+  }
+  .rescue .budget {
+    margin-top: 6px;
+  }
+  .seas {
+    margin-top: 7px;
+  }
+  .chance {
+    margin: 6px 0;
+  }
+}
+@media (max-width: 580px) {
+  .rescue .headland {
+    height: 62px;
+  }
+  .rescue .heading {
+    margin: 12px 0;
+  }
+  .rescue .heading h1 {
+    font-size: 22px;
+  }
+  .rescue .panel > p:first-of-type {
+    margin-top: 12px;
+  }
+  .radio-line p,
+  .rescue .panel > p {
+    font-size: 13px;
+  }
+  .radio-line {
+    gap: 9px;
+    font-size: 14px;
+  }
+  .signal-bars {
+    gap: 1px;
+  }
+  .signal-bars i {
+    width: 2px;
+  }
+  .instruments button {
+    font-size: 11px;
+    padding: 6px;
+  }
+  .overlay-toggle svg {
+    display: none;
+  }
+  .instruments span,
+  .radio-log {
+    font-size: 10px;
+  }
+  .radio-log {
+    margin-top: 5px;
+  }
+  .radio-log span:nth-last-child(n + 4) {
+    display: none;
+  }
+  .instruments .current {
+    font-size: 0;
+  }
+  .rescue .primary {
+    padding: 11px;
+  }
+  .gradient-key i {
+    width: 35px;
+  }
+  .reserve {
+    margin-top: 8px;
+  }
+  .rescue .panel .tip {
+    font-size: 12px;
+    min-height: 0;
+  }
+}
+@media (max-width: 365px) {
+  .radio-log span:nth-child(1) {
+    display: none;
+  }
+  .instruments {
+    gap: 4px;
+  }
+  .rescue .heading h1 {
+    font-size: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .beacon,
+  .chopper,
+  .signal-bars i {
+    animation: none;
+  }
+}
