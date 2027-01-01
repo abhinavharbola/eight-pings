@@ -13,7 +13,7 @@ import {
 } from './grid'
 import { safeRoute } from './course'
 
-function random(seed: number) {
+export function random(seed: number) {
   return () => {
     seed = (seed + 0x6d2b79f5) >>> 0
     let a = Math.imul(seed ^ (seed >>> 15), 1 | seed)
